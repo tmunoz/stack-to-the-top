@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Stack to the Top</title>
+    <meta name="claude:search" content="A retro arcade stacking game in English and Spanish. Stop the sliding blocks with Space or a tap so they land on the tower, lose the ones that hang over, and climb a glowing blue and red grid to the minor and major prizes.">
+    <style>
+        html { overscroll-behavior: none; }
+        body {
+          margin: 0;
+          min-height: 100vh;
+          min-height: 100dvh;  /* the part of the screen the phone's browser bars leave free */
+          -webkit-text-size-adjust: 100%;
+          display: flex;
+          justify-content: center;
+          align-items: center;
+          background: #17171a;
+          color: #e8e8ea;
+          font-family: Arial, Helvetica, sans-serif;
+        }
+        #game {
+          /* As big as fits the screen. art.js sets --ratio, the board's width / height */
+          width: min(560px, 96vw, calc((100vh - 56px) * var(--ratio)));
+          width: min(560px, 96vw, calc((100dvh - 56px) * var(--ratio)));
+        }
+        #hud {
+          display: flex;
+          align-items: center;
+          gap: 14px;
+          height: 44px;
+          font-weight: bold;
+        }
+        #language { margin-left: auto; }
+        #hud button {
+          padding: 5px 10px;
+          border: 1px solid #66666e;
+          border-radius: 4px;
+          background: none;
+          color: inherit;
+          font: inherit;
+          font-size: 14px;
+          cursor: pointer;
+        }
+        #hud button:hover { background: #303036; }
+        #screen { position: relative; }
+        #board { display: block; width: 100%; cursor: pointer; }
+        #prize {
+          position: absolute;
+          top: 42%;
+          left: 50%;
+          transform: translate(-50%, -50%);
+          width: 78%;
+          box-sizing: border-box;
+          padding: 24px 16px;
+          border: 4px solid #ff0040;
+          background: #0b0a0d;
+          text-align: center;
+        }
+        #prize.minor { border-color: #3f63ff; }
+        #prize [hidden], #prize[hidden] { display: none; }
+        #prize:focus { outline: none; }
+        #prize p { margin: 0 0 18px; font-size: 22px; font-weight: bold; }
+        #prize #prize-note { font-size: 16px; font-weight: normal; overflow-wrap: anywhere; }
+        #prize button, #prize a {
+          display: inline-block;
+          vertical-align: middle;
+          line-height: 24px;
+          margin: 4px;
+          padding: 12px 20px;
+          border: 0;
+          background: #ff0040;
+          color: #ffffff;
+          font: 900 18px "Arial Black", Arial, sans-serif;
+          text-decoration: none;
+          cursor: pointer;
+        }
+        #prize.minor button, #prize.minor a { background: #0808ff; }
+        #prize #no, #prize #copy, #prize #again { background: #3a3a42; }
+        #prize button:hover, #prize a:hover { filter: brightness(1.2); }
+        #prize button:focus-visible, #prize a:focus-visible { outline: 3px solid #ffffff; outline-offset: 3px; }
+        #turn { display: none; }
+
+        /* Phones and tablets */
+        @media (pointer: coarse) {
+          html, body { height: 100%; overflow: hidden; background: #0b0a0d; }
+          body { touch-action: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+          #game {
+            width: min(560px, 100vw, calc((100vh - 48px) * var(--ratio)));
+            width: min(560px, 100vw, calc((100dvh - 48px) * var(--ratio)));
+          }
+          /* Wider than the board on small phones, so everything fits on one line */
+          #hud { height: 48px; width: min(560px, 100vw - 16px); margin-left: 50%; transform: translateX(-50%); white-space: nowrap; }
+          #hud button { min-width: 44px; min-height: 40px; }
+          #prize { width: min(92vw, 420px); padding: 24px 14px; }
+          #prize p { font-size: 24px; }
+          #prize button, #prize a { min-width: 96px; min-height: 52px; padding: 14px 20px; box-sizing: border-box; }
+        }
+        @media (pointer: coarse) and (orientation: landscape) and (max-height: 480px) {
+          #turn {
+            display: flex;
+            position: fixed;
+            inset: 0;
+            z-index: 1;
+            align-items: center;
+            justify-content: center;
+            background: #0b0a0d;
+            font-size: 22px;
+            font-weight: bold;
+          }
+        }
+        .spark {
+          position: absolute;
+          left: 50%;
+          top: 75%;
+          width: 8px;
+          height: 8px;
+          pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+    <div id="game">
+        <div id="hud">
+            <span><span id="row-label"></span> <span id="row">0</span></span>
+            <span><span id="best-label"></span> <span id="best">0</span></span>
+            <button id="language"></button>
+            <button id="mute"></button>
+        </div>
+        <div id="screen">
+            <canvas id="board" width="560" height="1090"></canvas>
+            <div id="prize" role="dialog" aria-labelledby="prize-text" tabindex="-1" hidden>
+                <p id="prize-text"></p>
+                <p id="prize-note"></p>
+                <button id="claim"></button>
+                <a id="yes"></a>
+                <button id="no"></button>
+                <button id="copy"></button>
+                <button id="again"></button>
+            </div>
+        </div>
+    </div>
+    <div id="turn"></div>
+    <script src="scripts/sounds.js"></script>
+    <script src="scripts/texts.js"></script>
+    <script src="scripts/prizes.js"></script>
+    <script src="scripts/art.js"></script>
+    <script src="scripts/main.js"></script>
+</body>
+</html>
